@@ -218,3 +218,28 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# Local Python environment
+.venv/
+
+# Local configuration and secrets
+.env
+.env.*
+
+# Large datasets (do not push raw data to GitHub)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Trained models and checkpoints
+models/
+checkpoints/
+
+# Python and test caches
+__pycache__/
+.pytest_cache/
+
+# Visual Studio temporary files
+.vs/
