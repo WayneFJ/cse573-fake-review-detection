@@ -1,0 +1,11 @@
+category,partition
+Kindle_Store_5,train
+Books_5,train
+Sports_and_Outdoors_5,train
+Movies_and_TV_5,train
+Tools_and_Home_Improvement_5,train
+Home_and_Kitchen_5,train
+Clothing_Shoes_and_Jewelry_5,train
+Pet_Supplies_5,val
+Toys_and_Games_5,test
+Electronics_5,test
