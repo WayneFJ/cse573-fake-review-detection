@@ -8,6 +8,7 @@ from sklearn.metrics import classification_report
 import time
 import os
 import numpy as np
+import joblib
 
 # Load the dataset
 reviews_df_standard = pd.read_csv("fake reviews dataset.csv")
@@ -198,3 +199,14 @@ print("Standard Dataset - Model 2 (Linear SVM):")
 print(classification_report(y_val_standard, y_pred_standard_model2))
 print("Category-Specific Dataset - Model 2 (Linear SVM):")
 print(classification_report(y_val_category, y_pred_category_model2))
+
+# ===========================================================================================
+# Save inference-ready classical model artifacts locally
+# ===========================================================================================
+
+# We save the models trained on the category-specific dataset as they represent 
+# the final domain-isolated baseline iterations
+joblib.dump(model1, os.path.join(artifact_dir, "tfidf_logistic_regression_model.joblib"))
+joblib.dump(model2, os.path.join(artifact_dir, "tfidf_linear_svm_model.joblib"))
+
+print(f"All classical artifacts, predictions, and model files saved to: {artifact_dir}")
