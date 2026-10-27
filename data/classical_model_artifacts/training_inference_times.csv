@@ -1,0 +1,5 @@
+model,dataset,train_time,inference_time
+Logistic Regression,Standard,6.58583664894104,0.3563048839569092
+Linear SVM,Standard,6.26335334777832,0.603949785232544
+Logistic Regression,Category-Specific,8.036736488342285,0.22124075889587402
+Linear SVM,Category-Specific,8.221529960632324,0.4142332077026367
