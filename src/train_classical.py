@@ -77,13 +77,13 @@ model2 = Pipeline([
 # Save inference-ready classical model artifacts locally
 # ===========================================================================================
 X_train_standard = reviews_df_standard[reviews_df_standard['partition'] == 'train']['text_']
-y_train_standard = reviews_df_standard[reviews_df_standard['partition'] == 'train']['rating']
+y_train_standard = reviews_df_standard[reviews_df_standard['partition'] == 'train']['label']
 X_train_category = reviews_df_category[reviews_df_category['partition'] == 'train']['text_']
-y_train_category = reviews_df_category[reviews_df_category['partition'] == 'train']['rating']
+y_train_category = reviews_df_category[reviews_df_category['partition'] == 'train']['label']
 X_val_standard = reviews_df_standard[reviews_df_standard['partition'] == 'val']['text_']
-y_val_standard = reviews_df_standard[reviews_df_standard['partition'] == 'val']['rating']
+y_val_standard = reviews_df_standard[reviews_df_standard['partition'] == 'val']['label']
 X_val_category = reviews_df_category[reviews_df_category['partition'] == 'val']['text_']
-y_val_category = reviews_df_category[reviews_df_category['partition'] == 'val']['rating']
+y_val_category = reviews_df_category[reviews_df_category['partition'] == 'val']['label']
 
 time_records = []
 
@@ -134,17 +134,17 @@ time_records_df.to_csv(os.path.join(artifact_dir, "training_inference_times.csv"
 # Export test predictions to CSV
 standard_preds_df = pd.DataFrame({
     "review_id": X_val_standard.index,
-    "true_rating": y_val_standard,
-    "predicted_rating_model1": y_pred_standard_model1,
-    "predicted_rating_model2": y_pred_standard_model2
+    "true_label": y_val_standard,
+    "predicted_label_model1": y_pred_standard_model1,
+    "predicted_label_model2": y_pred_standard_model2
 })
 standard_preds_df.to_csv(os.path.join(artifact_dir, "standard_test_predictions.csv"), index=False)
 
 category_preds_df = pd.DataFrame({
     "review_id": X_val_category.index,
-    "true_rating": y_val_category,
-    "predicted_rating_model1": y_pred_category_model1,
-    "predicted_rating_model2": y_pred_category_model2
+    "true_label": y_val_category,
+    "predicted_label_model1": y_pred_category_model1,
+    "predicted_label_model2": y_pred_category_model2
 })
 category_preds_df.to_csv(os.path.join(artifact_dir, "category_test_predictions.csv"), index=False)
 
@@ -154,15 +154,26 @@ classifier = model1.named_steps['clf']
 feature_names = vectorizer1.get_feature_names_out()
 
 important_terms = []
+# Binary classification are 1D arrays, so start from index 0
+coefs1 = classifier.coef_[0]
 
-for i, class_label in enumerate(classifier.classes_):
-    top_indices = np.argsort(classifier.coef_[i])[-10:][::-1]  # Get indices of top 10 features for each class
-    for idx in top_indices:
-        important_terms.append({
-            "class_label": class_label,
-            "term": feature_names[idx],
-            "coefficient": classifier.coef_[i][idx]
-        })
+# Get the top 10 most important terms for the OR class in Model 1
+top_or_indices1 = np.argsort(coefs1)[-10:][::-1]  # Get indices of top 10 features for each class
+for idx in top_or_indices1:
+    important_terms.append({
+        "class_label": classifier.classes_[1], # Track the explicit label target, since there are only 2 labels
+        "term": feature_names[idx],
+        "coefficient": coefs1[idx]
+    })
+
+# Get the top 10 most important terms for the CG class in Model 1
+top_cg_indices1 = np.argsort(coefs1)[:10]
+for idx in top_cg_indices1:
+    important_terms.append({
+        "class_label": classifier.classes_[0], # Track the explicit label target, since there are only 2 labels
+        "term": feature_names[idx],
+        "coefficient": coefs1[idx]
+    })
 
 terms_df = pd.DataFrame(important_terms)
 terms_df.to_csv(os.path.join(artifact_dir, "important_tfidf_terms_model1.csv"), index=False)
@@ -172,15 +183,23 @@ classifier2 = model2.named_steps['svm']
 feature_names2 = vectorizer2.get_feature_names_out()
 
 important_terms2 = []
+coefs2 = classifier2.coef_[0]
 
-for i, class_label in enumerate(classifier2.classes_):
-    top_indices = np.argsort(classifier2.coef_[i])[-10:][::-1]  # Get indices of top 10 features for each class
-    for idx in top_indices:
-        important_terms2.append({
-            "class_label": class_label,
-            "term": feature_names2[idx],
-            "coefficient": classifier2.coef_[i][idx]
-        })
+top_or_indices2 = np.argsort(coefs2)[-10:][::-1]  # Get indices of top 10 features for each class
+for idx in top_or_indices2:
+    important_terms2.append({
+        "class_label": classifier2.classes_[1],
+        "term": feature_names2[idx],
+        "coefficient": coefs2[idx]
+    })
+
+top_cg_indices2 = np.argsort(coefs2)[:10]
+for idx in top_cg_indices2:
+    important_terms2.append({
+        "class_label": classifier2.classes_[0],
+        "term": feature_names2[idx],
+        "coefficient": coefs2[idx]
+    })
 
 terms_df2 = pd.DataFrame(important_terms2)
 terms_df2.to_csv(os.path.join(artifact_dir, "important_tfidf_terms_model2.csv"), index=False)
@@ -198,6 +217,7 @@ print("================ LINEAR SVM ALL-CLASS REPORT ================")
 print("Standard Dataset - Model 2 (Linear SVM):")
 print(classification_report(y_val_standard, y_pred_standard_model2))
 print("Category-Specific Dataset - Model 2 (Linear SVM):")
+print(classification_report(y_val_category, y_pred_category_model2))
 print(classification_report(y_val_category, y_pred_category_model2))
 
 # ===========================================================================================
