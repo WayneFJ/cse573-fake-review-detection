@@ -1,0 +1,5 @@
+setting,model,ngram_min,ngram_max,min_df,C,validation_cg_f1
+standard,Logistic Regression,1,2,3,10.0,0.8995502248875562
+standard,Linear SVM,1,2,3,1.0,0.8982655103402268
+category,Logistic Regression,1,2,5,1.0,0.7634260534288075
+category,Linear SVM,1,2,5,0.1,0.755011135857461
