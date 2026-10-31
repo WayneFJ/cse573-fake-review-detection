@@ -243,3 +243,6 @@ __pycache__/
 
 # Visual Studio temporary files
 .vs/
+
+# DistilBERT run folders (logs etc.)
+results/distilbert_run_*/

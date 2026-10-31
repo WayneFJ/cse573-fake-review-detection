@@ -1,0 +1,155 @@
+{
+  "model": "distilbert-base-uncased",
+  "labels": {
+    "OR": 0,
+    "CG": 1
+  },
+  "score_CG": "softmax probability of CG (class 1); pred_label = score_CG >= 0.5",
+  "selection_rule": "per split: best validation F1(CG) over lr x epoch (tie-break accuracy); test untouched until the end",
+  "config": {
+    "raw": "data/raw/fake_reviews.csv",
+    "splits_dir": "data/splits",
+    "out_dir": "results",
+    "models_dir": "models",
+    "model_name": "distilbert-base-uncased",
+    "splits": [
+      "standard",
+      "category"
+    ],
+    "lrs": [
+      2e-05,
+      3e-05,
+      5e-05
+    ],
+    "epochs": 3,
+    "batch_size": 32,
+    "eval_batch_size": 128,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.06,
+    "max_length": 0,
+    "max_length_cap": 512,
+    "seed": 123,
+    "workers": 2,
+    "limit": 0,
+    "allow_cpu": false,
+    "bf16": true
+  },
+  "max_length": 416,
+  "token_length_stats": {
+    "source": "standard train split (no val/test text used)",
+    "n_reviews": 28288,
+    "mean": 84.48402149321267,
+    "max": 979,
+    "p50": 48.0,
+    "p75": 105.0,
+    "p90": 213.0,
+    "p95": 286.0,
+    "p98": 346.0,
+    "p99": 390.130000000001,
+    "p99.5": 417.0,
+    "rule": "max_length = p99 rounded up to a multiple of 32, capped at 512",
+    "chosen_max_length": 416,
+    "pct_truncated_at_128": 20.004949095022624,
+    "pct_truncated_at_192": 11.85308257918552,
+    "pct_truncated_at_256": 6.858031674208146,
+    "pct_truncated_at_320": 3.195701357466063,
+    "pct_truncated_at_384": 1.0852658371040724,
+    "pct_truncated_at_512": 0.09191176470588235
+  },
+  "results": {
+    "standard": {
+      "n_train": 28288,
+      "n_val": 6062,
+      "n_test": 6062,
+      "selected_lr": 5e-05,
+      "selected_epoch": 3,
+      "val_at_selection": {
+        "accuracy": 0.9793797426591884,
+        "precision_CG": 0.9674927582877374,
+        "recall_CG": 0.9920792079207921,
+        "f1_CG": 0.9796317418934333,
+        "val_loss": 0.1200474687080337
+      },
+      "test_metrics_sanity_check": {
+        "accuracy": 0.9800395908940943,
+        "precision_CG": 0.9711600777705768,
+        "recall_CG": 0.9894354572466161,
+        "f1_CG": 0.9802125919869175
+      },
+      "test_confusion_matrix[[TN,FP],[FN,TP]]": [
+        [
+          2944,
+          89
+        ],
+        [
+          32,
+          2997
+        ]
+      ],
+      "test_metrics_per_unseen_category": {},
+      "tuning_train_seconds_all_lrs": 303.5264251232147,
+      "train_seconds_selected_config": 96.06132364273071,
+      "test_inference_seconds": 1.143998146057129,
+      "test_inference_ms_per_review": 0.1887162893528751,
+      "predictions_file": "distilbert_standard.csv"
+    },
+    "category": {
+      "n_train": 28382,
+      "n_val": 4251,
+      "n_test": 7779,
+      "selected_lr": 2e-05,
+      "selected_epoch": 3,
+      "val_at_selection": {
+        "accuracy": 0.9792989884733004,
+        "precision_CG": 0.9700046146746655,
+        "recall_CG": 0.9891764705882353,
+        "f1_CG": 0.9794967381174278,
+        "val_loss": 0.09809236160811438
+      },
+      "test_metrics_sanity_check": {
+        "accuracy": 0.9726185885075203,
+        "precision_CG": 0.9590307269547839,
+        "recall_CG": 0.9873971193415638,
+        "f1_CG": 0.9730072234190851
+      },
+      "test_confusion_matrix[[TN,FP],[FN,TP]]": [
+        [
+          3727,
+          164
+        ],
+        [
+          49,
+          3839
+        ]
+      ],
+      "test_metrics_per_unseen_category": {
+        "Electronics_5": {
+          "accuracy": 0.9761785356068204,
+          "precision_CG": 0.9638495359062041,
+          "recall_CG": 0.9894684052156469,
+          "f1_CG": 0.9764909675822816
+        },
+        "Toys_and_Games_5": {
+          "accuracy": 0.9688736481139542,
+          "precision_CG": 0.9539877300613497,
+          "recall_CG": 0.9852164730728616,
+          "f1_CG": 0.9693506493506493
+        }
+      },
+      "tuning_train_seconds_all_lrs": 297.48852705955505,
+      "train_seconds_selected_config": 96.68916249275208,
+      "test_inference_seconds": 1.1863293647766113,
+      "test_inference_ms_per_review": 0.15250409625615263,
+      "predictions_file": "distilbert_category.csv"
+    }
+  },
+  "environment": {
+    "gpu": "NVIDIA A100-SXM4-80GB",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "transformers": "4.57.6",
+    "python": "3.11.18",
+    "host": "sg002"
+  },
+  "total_wall_seconds": 626.7061562538147
+}
