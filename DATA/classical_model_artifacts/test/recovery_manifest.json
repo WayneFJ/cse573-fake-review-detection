@@ -1,0 +1,71 @@
+{
+  "source": "Frozen selected_hyperparameters.csv; train-only refit; reference predictions preserved",
+  "python": "3.12.10",
+  "machine": "AMD64",
+  "sklearn": "1.9.1",
+  "models": [
+    {
+      "path": "DATA/classical_model_artifacts/test/standard_logistic_regression.joblib",
+      "model": "Logistic Regression",
+      "setting": "standard",
+      "n_train": 28288,
+      "n_test": 6062,
+      "reference_label_mismatches": 0,
+      "discrepancies": [],
+      "classes": [
+        "CG",
+        "OR"
+      ],
+      "sha256": "52d350218f4a615df8cd249b20c66ae807172dbc0386489e21868bed534f9a5e"
+    },
+    {
+      "path": "DATA/classical_model_artifacts/test/standard_linear_svm.joblib",
+      "model": "Linear SVM",
+      "setting": "standard",
+      "n_train": 28288,
+      "n_test": 6062,
+      "reference_label_mismatches": 0,
+      "discrepancies": [],
+      "classes": [
+        "CG",
+        "OR"
+      ],
+      "sha256": "42851268dba33cf502fec89b35dfcc70e36b6dedc17da50ec4a87d591faae065"
+    },
+    {
+      "path": "DATA/classical_model_artifacts/test/category_logistic_regression.joblib",
+      "model": "Logistic Regression",
+      "setting": "category",
+      "n_train": 28382,
+      "n_test": 7779,
+      "reference_label_mismatches": 0,
+      "discrepancies": [],
+      "classes": [
+        "CG",
+        "OR"
+      ],
+      "sha256": "4e812845a66631b5f3aef7b5c57ec15220239aa0a04507cb0fdaca514dd8057f"
+    },
+    {
+      "path": "DATA/classical_model_artifacts/test/category_linear_svm.joblib",
+      "model": "Linear SVM",
+      "setting": "category",
+      "n_train": 28382,
+      "n_test": 7779,
+      "reference_label_mismatches": 1,
+      "discrepancies": [
+        {
+          "review_id": 11076,
+          "recovered_label": "OR",
+          "reference_label": "CG",
+          "decision_function": 6.893267050112062e-06
+        }
+      ],
+      "classes": [
+        "CG",
+        "OR"
+      ],
+      "sha256": "8f816a7b2fb909f7cded4442fac60479caa26a386163e17ca59509cc975ec285"
+    }
+  ]
+}

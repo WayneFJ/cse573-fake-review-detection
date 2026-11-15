@@ -1,0 +1,161 @@
+model,setting,associated_label,rank,term,weight_toward_CG
+Logistic Regression,standard,OR,1,instead,-6.930381033171011
+Logistic Regression,standard,OR,2,end,-6.172231629309863
+Logistic Regression,standard,OR,3,plus,-5.947514191916966
+Logistic Regression,standard,OR,4,far,-5.903523878284244
+Logistic Regression,standard,OR,5,hasn,-5.807372762587698
+Logistic Regression,standard,OR,6,star,-5.45978730304911
+Logistic Regression,standard,OR,7,maybe,-5.419526662762721
+Logistic Regression,standard,OR,8,im,-5.242860855943523
+Logistic Regression,standard,OR,9,easily,-5.226228404322689
+Logistic Regression,standard,OR,10,appreciate,-5.133162212419365
+Logistic Regression,standard,OR,11,ask,-5.1244591330004585
+Logistic Regression,standard,OR,12,actually,-5.111688324502505
+Logistic Regression,standard,OR,13,really,-5.095010964600009
+Logistic Regression,standard,OR,14,lose,-5.01344563081835
+Logistic Regression,standard,OR,15,turned,-4.9978412453421805
+Logistic Regression,standard,OR,16,away,-4.952718226257467
+Logistic Regression,standard,OR,17,trips,-4.933120989435604
+Logistic Regression,standard,OR,18,lol,-4.875441702877738
+Logistic Regression,standard,OR,19,makes,-4.835262074367427
+Logistic Regression,standard,OR,20,come,-4.821104526796473
+Logistic Regression,standard,CG,1,reason gave,9.986615913524416
+Logistic Regression,standard,CG,2,admit,8.493536740841089
+Logistic Regression,standard,CG,3,couple,8.385155825613404
+Logistic Regression,standard,CG,4,downside,8.228859480117592
+Logistic Regression,standard,CG,5,problem really,8.201116399094293
+Logistic Regression,standard,CG,6,reason,7.90160465984272
+Logistic Regression,standard,CG,7,problem kind,7.857899888173361
+Logistic Regression,standard,CG,8,did need,7.8575402910965915
+Logistic Regression,standard,CG,9,wide,7.726223595063423
+Logistic Regression,standard,CG,10,replace,7.494298544331134
+Logistic Regression,standard,CG,11,bought friend,7.347595429705101
+Logistic Regression,standard,CG,12,story told,7.208821764976471
+Logistic Regression,standard,CG,13,plastic parts,7.10329110230556
+Logistic Regression,standard,CG,14,love feel,7.012508661607255
+Logistic Regression,standard,CG,15,lot fun,6.999951891443958
+Logistic Regression,standard,CG,16,nice bag,6.890982163765422
+Logistic Regression,standard,CG,17,thing change,6.807765995560744
+Logistic Regression,standard,CG,18,little hard,6.768016123054389
+Logistic Regression,standard,CG,19,story starts,6.669124809346517
+Logistic Regression,standard,CG,20,materials,6.653867229860912
+Linear SVM,standard,OR,1,instead,-2.0941175832562973
+Linear SVM,standard,OR,2,hasn,-1.9632748837564273
+Linear SVM,standard,OR,3,plus,-1.86546744114518
+Linear SVM,standard,OR,4,maybe,-1.8064443649529611
+Linear SVM,standard,OR,5,far,-1.7678420594228117
+Linear SVM,standard,OR,6,star,-1.7318901607668034
+Linear SVM,standard,OR,7,trips,-1.7180100621089909
+Linear SVM,standard,OR,8,im,-1.7162620831124422
+Linear SVM,standard,OR,9,end,-1.7130012970277495
+Linear SVM,standard,OR,10,ask,-1.7129627207025444
+Linear SVM,standard,OR,11,solved,-1.6715800365758322
+Linear SVM,standard,OR,12,appreciate,-1.6195155392550353
+Linear SVM,standard,OR,13,hey,-1.5808868814362544
+Linear SVM,standard,OR,14,actually,-1.573807789140014
+Linear SVM,standard,OR,15,catch,-1.564021102059889
+Linear SVM,standard,OR,16,roomy,-1.561203176869051
+Linear SVM,standard,OR,17,build,-1.5579048328133764
+Linear SVM,standard,OR,18,went,-1.5541620269069032
+Linear SVM,standard,OR,19,easily,-1.5440715881204965
+Linear SVM,standard,OR,20,connects,-1.5406207152497053
+Linear SVM,standard,CG,1,reason gave,3.0535440075974933
+Linear SVM,standard,CG,2,downside,2.8200269486548137
+Linear SVM,standard,CG,3,admit,2.76098531101167
+Linear SVM,standard,CG,4,did need,2.683835761305167
+Linear SVM,standard,CG,5,problem really,2.6634463669023605
+Linear SVM,standard,CG,6,problem kind,2.5729481817270865
+Linear SVM,standard,CG,7,reason,2.52429957965391
+Linear SVM,standard,CG,8,love feel,2.4806757673274054
+Linear SVM,standard,CG,9,couple,2.4420135993141905
+Linear SVM,standard,CG,10,thing change,2.4365122602339215
+Linear SVM,standard,CG,11,story starts,2.35636801242308
+Linear SVM,standard,CG,12,lot fun,2.2883798931338952
+Linear SVM,standard,CG,13,little smaller,2.2870867750661334
+Linear SVM,standard,CG,14,nice bag,2.271874994909664
+Linear SVM,standard,CG,15,plastic parts,2.2140630031761015
+Linear SVM,standard,CG,16,bought friend,2.199965008017397
+Linear SVM,standard,CG,17,replace,2.1987812403355855
+Linear SVM,standard,CG,18,just starting,2.180034185436842
+Linear SVM,standard,CG,19,materials,2.1736024060734085
+Linear SVM,standard,CG,20,wide,2.1671677395131574
+Logistic Regression,category,OR,1,end,-3.488736720190949
+Logistic Regression,category,OR,2,far,-3.3123184100529466
+Logistic Regression,category,OR,3,actually,-3.2383746052980222
+Logistic Regression,category,OR,4,quite,-3.1893689000370085
+Logistic Regression,category,OR,5,really,-3.178011011228261
+Logistic Regression,category,OR,6,won,-3.0006707053596795
+Logistic Regression,category,OR,7,easily,-2.9872884710627323
+Logistic Regression,category,OR,8,instead,-2.9635770902714063
+Logistic Regression,category,OR,9,better,-2.814818919793412
+Logistic Regression,category,OR,10,maybe,-2.7933456309188385
+Logistic Regression,category,OR,11,isn,-2.647442383449585
+Logistic Regression,category,OR,12,makes,-2.639121596519854
+Logistic Regression,category,OR,13,like,-2.6386716340913505
+Logistic Regression,category,OR,14,coming,-2.632219676030286
+Logistic Regression,category,OR,15,day,-2.6240003935326177
+Logistic Regression,category,OR,16,come,-2.57468536396735
+Logistic Regression,category,OR,17,said,-2.5553115382873375
+Logistic Regression,category,OR,18,brand,-2.544092788887231
+Logistic Regression,category,OR,19,times,-2.503859025179889
+Logistic Regression,category,OR,20,away,-2.496238578749879
+Logistic Regression,category,CG,1,wide,5.41984464374283
+Logistic Regression,category,CG,2,reason,5.374057943433775
+Logistic Regression,category,CG,3,problem,5.2051432402397095
+Logistic Regression,category,CG,4,couple,5.167181555422444
+Logistic Regression,category,CG,5,admit,4.593670554394645
+Logistic Regression,category,CG,6,reason gave,4.56662433051192
+Logistic Regression,category,CG,7,replace,4.423133220511967
+Logistic Regression,category,CG,8,lot,4.219954687485545
+Logistic Regression,category,CG,9,large,3.929109896028838
+Logistic Regression,category,CG,10,story told,3.8631688575577954
+Logistic Regression,category,CG,11,problem really,3.861454488482388
+Logistic Regression,category,CG,12,plastic,3.8345861031066866
+Logistic Regression,category,CG,13,materials,3.833731458106935
+Logistic Regression,category,CG,14,bought friend,3.7937564430783177
+Logistic Regression,category,CG,15,strong,3.7293374989830683
+Logistic Regression,category,CG,16,fan,3.6954746461602563
+Logistic Regression,category,CG,17,bit,3.6841787352236777
+Logistic Regression,category,CG,18,characters developed,3.5880202069151466
+Logistic Regression,category,CG,19,downside,3.5458107584258896
+Logistic Regression,category,CG,20,love look,3.3692978623431262
+Linear SVM,category,OR,1,end,-1.2002543527537564
+Linear SVM,category,OR,2,far,-1.1701417171171535
+Linear SVM,category,OR,3,really,-1.1368998388730156
+Linear SVM,category,OR,4,quite,-1.1356030567009316
+Linear SVM,category,OR,5,actually,-1.1299895384298428
+Linear SVM,category,OR,6,easily,-1.0643359314940388
+Linear SVM,category,OR,7,instead,-1.0638302253858392
+Linear SVM,category,OR,8,won,-1.043045064045717
+Linear SVM,category,OR,9,maybe,-1.0243839239025025
+Linear SVM,category,OR,10,better,-0.9690634179577262
+Linear SVM,category,OR,11,coming,-0.9501042730142256
+Linear SVM,category,OR,12,isn,-0.9418914405162668
+Linear SVM,category,OR,13,like,-0.9407122281851679
+Linear SVM,category,OR,14,said,-0.9390761524333642
+Linear SVM,category,OR,15,makes,-0.9298214766727843
+Linear SVM,category,OR,16,exciting,-0.9243339492984386
+Linear SVM,category,OR,17,brand,-0.9229936586394704
+Linear SVM,category,OR,18,times,-0.9119756921049595
+Linear SVM,category,OR,19,come,-0.9057085625362432
+Linear SVM,category,OR,20,star,-0.8963598485412981
+Linear SVM,category,CG,1,reason,1.9732037365865676
+Linear SVM,category,CG,2,wide,1.9592254202762398
+Linear SVM,category,CG,3,couple,1.8799112965861136
+Linear SVM,category,CG,4,problem,1.8590665909705584
+Linear SVM,category,CG,5,admit,1.7242935668762334
+Linear SVM,category,CG,6,reason gave,1.6421389300041476
+Linear SVM,category,CG,7,replace,1.5934162678578268
+Linear SVM,category,CG,8,lot,1.5255196558151025
+Linear SVM,category,CG,9,problem really,1.4422643194018363
+Linear SVM,category,CG,10,materials,1.4310090301601721
+Linear SVM,category,CG,11,large,1.4097737566185304
+Linear SVM,category,CG,12,downside,1.3742029903229758
+Linear SVM,category,CG,13,strong,1.3627789482676913
+Linear SVM,category,CG,14,plastic,1.347551226408334
+Linear SVM,category,CG,15,bit,1.3312898983701662
+Linear SVM,category,CG,16,fan,1.3219015160465555
+Linear SVM,category,CG,17,bought friend,1.3163960372605585
+Linear SVM,category,CG,18,love look,1.308757518298301
+Linear SVM,category,CG,19,story told,1.2949738788938279
+Linear SVM,category,CG,20,lot fun,1.266196278335825

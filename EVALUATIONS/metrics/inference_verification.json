@@ -1,0 +1,99 @@
+{
+  "device": "CPU float32",
+  "torch": "2.15.0+cpu",
+  "sample_rule": "two lowest IDs per category/label; no model-score-based sampling",
+  "runs": [
+    {
+      "model": "lr",
+      "setting": "standard",
+      "n_reference": 6062,
+      "mismatch_ids": []
+    },
+    {
+      "model": "svm",
+      "setting": "standard",
+      "n_reference": 6062,
+      "mismatch_ids": []
+    },
+    {
+      "model": "distilbert",
+      "setting": "standard",
+      "sample_ids": [
+        9,
+        10,
+        60,
+        77,
+        4056,
+        4063,
+        4111,
+        4113,
+        8004,
+        8005,
+        8043,
+        8047,
+        11994,
+        11999,
+        12030,
+        12031,
+        15591,
+        15595,
+        15634,
+        15636,
+        19445,
+        19446,
+        19485,
+        19489,
+        23716,
+        23726,
+        23730,
+        23734,
+        28424,
+        28425,
+        28446,
+        28454,
+        32808,
+        32810,
+        32843,
+        32844,
+        36586,
+        36588,
+        36643,
+        36646
+      ],
+      "label_mismatch_ids": [],
+      "max_probability_difference": 0.015079689815521213,
+      "probability_absolute_tolerance": 0.02
+    },
+    {
+      "model": "lr",
+      "setting": "category",
+      "n_reference": 7779,
+      "mismatch_ids": []
+    },
+    {
+      "model": "svm",
+      "setting": "category",
+      "n_reference": 7779,
+      "mismatch_ids": [
+        11076
+      ]
+    },
+    {
+      "model": "distilbert",
+      "setting": "category",
+      "sample_ids": [
+        8002,
+        8003,
+        8043,
+        8044,
+        32790,
+        32791,
+        32843,
+        32844
+      ],
+      "label_mismatch_ids": [],
+      "max_probability_difference": 6.287779587507269e-05,
+      "probability_absolute_tolerance": 0.02
+    }
+  ]
+}

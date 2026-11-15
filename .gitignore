@@ -228,10 +228,10 @@ __marimo__/
 .env.*
 
 # Large datasets (do not push raw data to GitHub)
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+DATA/raw/*
+DATA/processed/*
+!DATA/raw/.gitkeep
+!DATA/processed/.gitkeep
 
 # Trained models and checkpoints
 models/
@@ -245,4 +245,8 @@ __pycache__/
 .vs/
 
 # DistilBERT run folders (logs etc.)
-results/distilbert_run_*/
+EVALUATIONS/distilbert_run_*/
+
+# Locally recovered classical pipelines
+DATA/classical_model_artifacts/**/*.joblib
+EVALUATIONS/smoke/
