@@ -1,0 +1,25 @@
+review_id,model,setting,category,true_label,predicted_label,error_type,score_CG
+27,Logistic Regression,standard,Home_and_Kitchen_5,1,0,FN,
+27,Linear SVM,standard,Home_and_Kitchen_5,1,0,FN,
+33,Logistic Regression,standard,Home_and_Kitchen_5,1,0,FN,
+41,DistilBERT,standard,Home_and_Kitchen_5,1,0,FN,0.000269
+41,Linear SVM,standard,Home_and_Kitchen_5,1,0,FN,
+90,Logistic Regression,standard,Home_and_Kitchen_5,0,1,FP,
+90,DistilBERT,standard,Home_and_Kitchen_5,0,1,FP,0.996116
+90,Linear SVM,standard,Home_and_Kitchen_5,0,1,FP,
+96,Linear SVM,standard,Home_and_Kitchen_5,0,1,FP,
+96,Logistic Regression,standard,Home_and_Kitchen_5,0,1,FP,
+262,DistilBERT,standard,Home_and_Kitchen_5,0,1,FP,0.992654
+333,DistilBERT,standard,Home_and_Kitchen_5,1,0,FN,0.000503
+8002,Linear SVM,category,Electronics_5,1,0,FN,
+8003,Logistic Regression,category,Electronics_5,1,0,FN,
+8003,Linear SVM,category,Electronics_5,1,0,FN,
+8008,Logistic Regression,category,Electronics_5,1,0,FN,
+8009,DistilBERT,category,Electronics_5,1,0,FN,0.019419
+8019,DistilBERT,category,Electronics_5,1,0,FN,0.046378
+8054,Logistic Regression,category,Electronics_5,0,1,FP,
+8057,Linear SVM,category,Electronics_5,0,1,FP,
+8057,Logistic Regression,category,Electronics_5,0,1,FP,
+8070,DistilBERT,category,Electronics_5,0,1,FP,0.529263
+8071,Linear SVM,category,Electronics_5,0,1,FP,
+8083,DistilBERT,category,Electronics_5,0,1,FP,0.979196

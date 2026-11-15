@@ -1,0 +1,7 @@
+model,setting,train_seconds,inference_seconds,inference_ms_per_review,tuning_seconds,hardware,measurement_scope
+Logistic Regression,standard,7.358108520507812,0.9970719814300536,0.16447904675520514,51.78563404083252,not recorded,final pipeline fit; tuning is sum of candidate fit times
+Linear SVM,standard,7.364342212677002,0.8195526599884033,0.13519509402646046,69.97399854660034,not recorded,final pipeline fit; tuning is sum of candidate fit times
+Logistic Regression,category,6.588200330734253,0.8895387649536133,0.11435130028970475,63.75558090209961,not recorded,final pipeline fit; tuning is sum of candidate fit times
+Linear SVM,category,5.770412445068359,0.9423880577087402,0.12114514175456231,56.17502307891846,not recorded,final pipeline fit; tuning is sum of candidate fit times
+DistilBERT,standard,96.06132364273071,1.143998146057129,0.1887162893528751,303.5264251232147,NVIDIA A100-SXM4-80GB,selected checkpoint training epochs; tuning includes validation and overhead
+DistilBERT,category,96.68916249275208,1.1863293647766113,0.15250409625615263,297.48852705955505,NVIDIA A100-SXM4-80GB,selected checkpoint training epochs; tuning includes validation and overhead

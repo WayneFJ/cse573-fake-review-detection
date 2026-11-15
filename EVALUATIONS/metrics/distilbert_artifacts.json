@@ -1,0 +1,77 @@
+{
+  "source": "FengZhang PR #5: distilbert_models.zip",
+  "url": "https://drive.google.com/file/d/1LslvdgwC4s97uyqjSQSyQocYM7XizB7L/view",
+  "archive_sha256": "c0902e76e96ecf2d1055cb1f572ddf2e0988c827730e79debacd4f4c8f2e9ec3",
+  "files": [
+    {
+      "path": "DATA/models/distilbert_category/special_tokens_map.json",
+      "bytes": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    {
+      "path": "DATA/models/distilbert_category/model.safetensors",
+      "bytes": 267832560,
+      "sha256": "72682f460a4e957c0f309799dd2bad1f21dfb30f2efda2127719be72378e75b2"
+    },
+    {
+      "path": "DATA/models/distilbert_category/vocab.txt",
+      "bytes": 231508,
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    {
+      "path": "DATA/models/distilbert_category/config.json",
+      "bytes": 659,
+      "sha256": "d281513af6f9045a76608898776b7555e807f795e108fcf5533d5fdf96f155ab"
+    },
+    {
+      "path": "DATA/models/distilbert_category/tokenizer_config.json",
+      "bytes": 1227,
+      "sha256": "a3c9410f27554c6e26af779fd147e536c6c5f9e5cb0e6b8f38ddaa25e1b0f6af"
+    },
+    {
+      "path": "DATA/models/distilbert_category/inference_config.json",
+      "bytes": 191,
+      "sha256": "f176515c4255474c49cae25eb803eb1b96a8f7ea5ee149a27821d51585a28325"
+    },
+    {
+      "path": "DATA/models/distilbert_category/tokenizer.json",
+      "bytes": 711494,
+      "sha256": "f794e9a92ee0bf10da122c04db00912e9d417985b17d6da91eb1fcf0fb8f9a90"
+    },
+    {
+      "path": "DATA/models/distilbert_standard/special_tokens_map.json",
+      "bytes": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3"
+    },
+    {
+      "path": "DATA/models/distilbert_standard/model.safetensors",
+      "bytes": 267832560,
+      "sha256": "2474d8f92a7f74ebea577dcad15fcd37fe90a3fe5e50f035aeff2a96b267b264"
+    },
+    {
+      "path": "DATA/models/distilbert_standard/vocab.txt",
+      "bytes": 231508,
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    },
+    {
+      "path": "DATA/models/distilbert_standard/config.json",
+      "bytes": 659,
+      "sha256": "d281513af6f9045a76608898776b7555e807f795e108fcf5533d5fdf96f155ab"
+    },
+    {
+      "path": "DATA/models/distilbert_standard/tokenizer_config.json",
+      "bytes": 1227,
+      "sha256": "a3c9410f27554c6e26af779fd147e536c6c5f9e5cb0e6b8f38ddaa25e1b0f6af"
+    },
+    {
+      "path": "DATA/models/distilbert_standard/inference_config.json",
+      "bytes": 191,
+      "sha256": "987e69d6ffbe1728559e3188d76de21eaf04d3a42b7926f16599d984072a95e0"
+    },
+    {
+      "path": "DATA/models/distilbert_standard/tokenizer.json",
+      "bytes": 711494,
+      "sha256": "f794e9a92ee0bf10da122c04db00912e9d417985b17d6da91eb1fcf0fb8f9a90"
+    }
+  ]
+}

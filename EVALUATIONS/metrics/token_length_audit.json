@@ -1,0 +1,24 @@
+{
+  "rule": "p99 rounded up to multiple of 32, capped at 512",
+  "provenance": "Retrospective audit; original run chose 416 from standard training text for both experiments. This does not change the original provenance.",
+  "results": {
+    "standard": {
+      "source": "standard_train_ids.csv only",
+      "n_reviews": 28288,
+      "p99": 390.130000000001,
+      "chosen_max_length": 416,
+      "pct_truncated_at_chosen": 0.5125848416289592,
+      "saved_max_length": 416,
+      "matches_saved": true
+    },
+    "category": {
+      "source": "category_train_ids.csv only",
+      "n_reviews": 28382,
+      "p99": 390.0,
+      "chosen_max_length": 416,
+      "pct_truncated_at_chosen": 0.5214572616447044,
+      "saved_max_length": 416,
+      "matches_saved": true
+    }
+  }
+}

@@ -1,0 +1,4 @@
+model,f1_drop_percentage_points
+Logistic Regression,11.530087721228666
+Linear SVM,12.065223308787276
+DistilBERT,0.7205368567832382
