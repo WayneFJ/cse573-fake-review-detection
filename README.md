@@ -430,5 +430,3 @@ Classical historical hardware is unknown. Cost charts compare classical final fi
 | FengZhang Tang | DistilBERT tokenization, fine-tuning, checkpoints, and predictions. |
 | Youyu Chen | Shared evaluation, confusion matrices, and error analysis. |
 | Wayne Johnson | Model comparison, inference interface, Streamlit app, integration, and reproducibility documentation. |
-
-Submit related code, tests, documentation, and small outputs through a pull request. Keep datasets, environments, secrets, and model weights out of Git. The final report should identify the experiment versions used and acknowledge third-party libraries and AI assistance according to course requirements.
