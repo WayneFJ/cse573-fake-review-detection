@@ -1,6 +1,6 @@
 # Cross-Category Fake Review Detection
 
-ASU CSE 573 Â· Group 21
+ASU CSE 573 · Group 21
 
 This project compares TF-IDF with Logistic Regression, TF-IDF with linear SVM, and fine-tuned DistilBERT on original Amazon reviews and GPT-2-generated reviews. It measures classification performance on a standard random split and on product categories excluded from training. A local Streamlit app lets users try the trained models and explore the experimental results.
 
