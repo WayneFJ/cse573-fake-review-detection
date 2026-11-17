@@ -21,9 +21,39 @@ from sklearn.metrics import (
 DATA_PATH = Path("data/raw/fake reviews dataset.csv")
 SPLITS_DIR = Path("data/splits")
 
-# Temporary test predictions generated on our evaluation branch
-PREDICTIONS_DIR = Path("data/classical_model_artifacts/test")
+# Classical model predictions
+CLASSICAL_PREDICTIONS_DIR = Path(
+    "data/classical_model_artifacts/test"
+)
 
+CLASSICAL_FILES = {
+    "standard": (
+        CLASSICAL_PREDICTIONS_DIR
+        / "standard_test_predictions.csv"
+    ),
+    "category": (
+        CLASSICAL_PREDICTIONS_DIR
+        / "category_test_predictions.csv"
+    ),
+}
+
+# DistilBERT predictions
+DISTILBERT_FILES = {
+    "standard": Path(
+        "results/predictions/distilbert_standard.csv"
+    ),
+    "category": Path(
+        "results/predictions/distilbert_category.csv"
+    ),
+}
+
+# Saved test split IDs
+TEST_ID_FILES = {
+    "standard": SPLITS_DIR / "standard_test_ids.csv",
+    "category": SPLITS_DIR / "category_test_ids.csv",
+}
+
+# Output folders
 RESULTS_DIR = Path("results")
 METRICS_DIR = RESULTS_DIR / "metrics"
 FIGURES_DIR = RESULTS_DIR / "figures"
@@ -33,43 +63,45 @@ FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
 
 # ============================================================
-# Prediction files
+# Label definitions
 # ============================================================
 
-PREDICTION_FILES = {
-    "standard": PREDICTIONS_DIR / "standard_test_predictions.csv",
-    "category": PREDICTIONS_DIR / "category_test_predictions.csv",
+# OR = 0
+# CG = 1 (positive class)
+
+LABEL_MAP = {
+    "OR": 0,
+    "CG": 1,
 }
 
-TEST_ID_FILES = {
-    "standard": SPLITS_DIR / "standard_test_ids.csv",
-    "category": SPLITS_DIR / "category_test_ids.csv",
-}
-
 
 # ============================================================
-# Common classical-model prediction format
+# Classical prediction format
 # ============================================================
 
-REQUIRED_COLUMNS = [
+CLASSICAL_REQUIRED_COLUMNS = [
     "review_id",
     "true_label",
     "predicted_label_model1",
     "predicted_label_model2",
 ]
 
-# Model 1 = Logistic Regression
-# Model 2 = Linear SVM
-MODEL_COLUMNS = {
+CLASSICAL_MODEL_COLUMNS = {
     "Logistic Regression": "predicted_label_model1",
     "Linear SVM": "predicted_label_model2",
 }
 
-# OR = 0, CG = 1
-LABEL_MAP = {
-    "OR": 0,
-    "CG": 1,
-}
+
+# ============================================================
+# DistilBERT prediction format
+# ============================================================
+
+DISTILBERT_REQUIRED_COLUMNS = [
+    "review_id",
+    "true_label",
+    "pred_label",
+    "score_CG",
+]
 
 
 # ============================================================
@@ -78,19 +110,21 @@ LABEL_MAP = {
 
 def load_dataset():
     """
-    Load the original dataset and recreate the stable review IDs
+    Load the original dataset and recreate stable review IDs
     exactly as prepare_data.py does.
     """
     df = pd.read_csv(DATA_PATH)
 
-    # Stable IDs are assigned before duplicate removal.
+    # IDs are assigned before duplicate removal.
     df.insert(
         0,
         "review_id",
         np.arange(len(df))
     )
 
-    df["label_id"] = df["label"].map(LABEL_MAP)
+    df["label_id"] = df["label"].map(
+        LABEL_MAP
+    )
 
     # Same duplicate-removal rule as prepare_data.py.
     df = df.drop_duplicates(
@@ -102,19 +136,19 @@ def load_dataset():
 
 
 # ============================================================
-# Load prediction CSV
+# Load classical predictions
 # ============================================================
 
-def load_predictions(prediction_path):
-    """
-    Load one prediction CSV and verify its required columns,
-    review IDs, and labels.
-    """
-    predictions = pd.read_csv(prediction_path)
+def load_classical_predictions(prediction_path):
+    """Load and validate one classical prediction CSV."""
+
+    predictions = pd.read_csv(
+        prediction_path
+    )
 
     missing_columns = [
         column
-        for column in REQUIRED_COLUMNS
+        for column in CLASSICAL_REQUIRED_COLUMNS
         if column not in predictions.columns
     ]
 
@@ -124,19 +158,12 @@ def load_predictions(prediction_path):
             f"{missing_columns}"
         )
 
-    # Each review should appear only once.
     if predictions["review_id"].duplicated().any():
-        duplicate_ids = predictions.loc[
-            predictions["review_id"].duplicated(),
-            "review_id"
-        ].tolist()
-
         raise ValueError(
-            f"{prediction_path.name} contains duplicate review IDs. "
-            f"Examples: {duplicate_ids[:10]}"
+            f"{prediction_path.name} contains duplicate "
+            "review IDs."
         )
 
-    # All labels must be OR or CG.
     label_columns = [
         "true_label",
         "predicted_label_model1",
@@ -144,11 +171,76 @@ def load_predictions(prediction_path):
     ]
 
     for column in label_columns:
-        if not predictions[column].isin(LABEL_MAP.keys()).all():
+
+        if not predictions[column].isin(
+            LABEL_MAP.keys()
+        ).all():
+
             raise ValueError(
-                f"{prediction_path.name} contains invalid labels "
-                f"in {column}. Labels must be OR or CG."
+                f"{prediction_path.name} contains "
+                f"invalid labels in {column}. "
+                "Labels must be OR or CG."
             )
+
+    return predictions
+
+
+# ============================================================
+# Load DistilBERT predictions
+# ============================================================
+
+def load_distilbert_predictions(prediction_path):
+    """Load and validate one DistilBERT prediction CSV."""
+
+    predictions = pd.read_csv(
+        prediction_path
+    )
+
+    missing_columns = [
+        column
+        for column in DISTILBERT_REQUIRED_COLUMNS
+        if column not in predictions.columns
+    ]
+
+    if missing_columns:
+        raise ValueError(
+            f"{prediction_path.name} is missing columns: "
+            f"{missing_columns}"
+        )
+
+    if predictions["review_id"].duplicated().any():
+        raise ValueError(
+            f"{prediction_path.name} contains duplicate "
+            "review IDs."
+        )
+
+    if not predictions["true_label"].isin(
+        [0, 1]
+    ).all():
+
+        raise ValueError(
+            f"{prediction_path.name} contains invalid "
+            "true labels."
+        )
+
+    if not predictions["pred_label"].isin(
+        [0, 1]
+    ).all():
+
+        raise ValueError(
+            f"{prediction_path.name} contains invalid "
+            "predicted labels."
+        )
+
+    if not predictions["score_CG"].between(
+        0,
+        1
+    ).all():
+
+        raise ValueError(
+            f"{prediction_path.name} contains invalid "
+            "CG probability scores."
+        )
 
     return predictions
 
@@ -158,47 +250,67 @@ def load_predictions(prediction_path):
 # ============================================================
 
 def load_test_ids(test_id_path):
-    """Load expected review IDs for one test setting."""
-    test_ids = pd.read_csv(test_id_path)
+    """Load the expected review IDs for one test setting."""
+
+    test_ids = pd.read_csv(
+        test_id_path
+    )
 
     if "review_id" not in test_ids.columns:
         raise ValueError(
-            f"{test_id_path.name} does not contain review_id."
+            f"{test_id_path.name} does not contain "
+            "review_id."
         )
 
     if test_ids["review_id"].duplicated().any():
         raise ValueError(
-            f"{test_id_path.name} contains duplicate review IDs."
+            f"{test_id_path.name} contains duplicate "
+            "review IDs."
         )
 
     return test_ids
 
 
 # ============================================================
-# Check prediction IDs
+# Check test IDs
 # ============================================================
 
 def check_test_ids(predictions, test_ids):
     """
-    Check that prediction review IDs exactly match the saved
-    test split IDs.
+    Check that prediction review IDs exactly match
+    the saved test split.
     """
-    predicted_ids = set(predictions["review_id"])
-    expected_ids = set(test_ids["review_id"])
 
-    missing_ids = expected_ids - predicted_ids
-    extra_ids = predicted_ids - expected_ids
+    predicted_ids = set(
+        predictions["review_id"]
+    )
+
+    expected_ids = set(
+        test_ids["review_id"]
+    )
+
+    missing_ids = (
+        expected_ids - predicted_ids
+    )
+
+    extra_ids = (
+        predicted_ids - expected_ids
+    )
 
     if missing_ids:
+
         print(
             f"Missing {len(missing_ids)} test reviews. "
-            f"Examples: {sorted(missing_ids)[:10]}"
+            f"Examples: "
+            f"{sorted(missing_ids)[:10]}"
         )
 
     if extra_ids:
+
         print(
             f"Found {len(extra_ids)} unexpected reviews. "
-            f"Examples: {sorted(extra_ids)[:10]}"
+            f"Examples: "
+            f"{sorted(extra_ids)[:10]}"
         )
 
     if missing_ids or extra_ids:
@@ -213,50 +325,115 @@ def check_test_ids(predictions, test_ids):
 
 
 # ============================================================
-# Verify true labels
+# Ground-truth checks
 # ============================================================
 
-def check_true_labels(predictions, dataset):
-    """
-    Confirm that true_label in the prediction file agrees with
-    the original dataset.
-    """
+def check_classical_true_labels(
+    predictions,
+    dataset
+):
+    """Check classical OR/CG labels."""
+
     check_df = predictions[
-        ["review_id", "true_label"]
+        [
+            "review_id",
+            "true_label",
+        ]
     ].merge(
-        dataset[["review_id", "label"]],
+        dataset[
+            [
+                "review_id",
+                "label",
+            ]
+        ],
         on="review_id",
         how="left"
     )
 
     if check_df["label"].isna().any():
+
         raise ValueError(
-            "Some prediction review IDs were not found "
-            "in the original dataset."
+            "Some classical prediction IDs were not "
+            "found in the original dataset."
         )
 
     mismatches = check_df[
-        check_df["true_label"] != check_df["label"]
+        check_df["true_label"]
+        != check_df["label"]
     ]
 
     if not mismatches.empty:
+
         raise ValueError(
-            f"Found {len(mismatches)} incorrect true labels "
-            "in the prediction file."
+            f"Found {len(mismatches)} incorrect "
+            "classical true labels."
         )
 
-    print("Ground-truth label check passed.")
+    print(
+        "Ground-truth label check passed."
+    )
+
+
+def check_distilbert_true_labels(
+    predictions,
+    dataset
+):
+    """Check DistilBERT numeric labels."""
+
+    check_df = predictions[
+        [
+            "review_id",
+            "true_label",
+        ]
+    ].merge(
+        dataset[
+            [
+                "review_id",
+                "label_id",
+            ]
+        ],
+        on="review_id",
+        how="left"
+    )
+
+    if check_df["label_id"].isna().any():
+
+        raise ValueError(
+            "Some DistilBERT prediction IDs were not "
+            "found in the original dataset."
+        )
+
+    mismatches = check_df[
+        check_df["true_label"]
+        != check_df["label_id"]
+    ]
+
+    if not mismatches.empty:
+
+        raise ValueError(
+            f"Found {len(mismatches)} incorrect "
+            "DistilBERT true labels."
+        )
+
+    print(
+        "Ground-truth label check passed."
+    )
 
 
 # ============================================================
-# Compute metrics
+# Metrics
 # ============================================================
 
-def compute_metrics(y_true, y_pred):
+def compute_metrics(
+    y_true,
+    y_pred
+):
     """
     Compute binary classification metrics.
+
     CG = 1 is the positive class.
     """
+
     accuracy = accuracy_score(
         y_true,
         y_pred
@@ -304,7 +481,7 @@ def compute_metrics(y_true, y_pred):
 
 
 # ============================================================
-# Save confusion matrix
+# Confusion matrix
 # ============================================================
 
 def save_confusion_matrix(
@@ -313,7 +490,8 @@ def save_confusion_matrix(
     model_name,
     setting
 ):
-    """Create and save a confusion matrix figure."""
+    """Create and save a confusion matrix."""
+
     cm = confusion_matrix(
         y_true,
         y_pred,
@@ -322,7 +500,10 @@ def save_confusion_matrix(
 
     display = ConfusionMatrixDisplay(
         confusion_matrix=cm,
-        display_labels=["OR", "CG"]
+        display_labels=[
+            "OR",
+            "CG",
+        ]
     )
 
     fig, ax = plt.subplots()
@@ -334,7 +515,8 @@ def save_confusion_matrix(
     )
 
     ax.set_title(
-        f"{model_name} - {setting.title()}"
+        f"{model_name} - "
+        f"{setting.title()}"
     )
 
     safe_model_name = (
@@ -345,10 +527,15 @@ def save_confusion_matrix(
 
     output_path = (
         FIGURES_DIR
-        / f"{safe_model_name}_{setting}_confusion_matrix.png"
+        / (
+            f"{safe_model_name}_"
+            f"{setting}_"
+            "confusion_matrix.png"
+        )
     )
 
     fig.tight_layout()
+
     fig.savefig(
         output_path,
         dpi=200
@@ -357,29 +544,23 @@ def save_confusion_matrix(
     plt.close(fig)
 
     print(
-        f"Saved confusion matrix: {output_path}"
+        f"Saved confusion matrix: "
+        f"{output_path}"
     )
 
 
 # ============================================================
-# Extract FP / FN errors
+# Classical error analysis
 # ============================================================
 
-def extract_errors(
+def extract_classical_errors(
     results,
     model_name,
     prediction_column,
     setting
 ):
-    """
-    Extract false positives and false negatives.
+    """Extract classical FP and FN examples."""
 
-    FP:
-        true OR, predicted CG
-
-    FN:
-        true CG, predicted OR
-    """
     errors = results.copy()
 
     errors["model"] = model_name
@@ -387,46 +568,51 @@ def extract_errors(
 
     errors["error_type"] = ""
 
-    false_positive_mask = (
+    fp_mask = (
         (errors["true_label"] == "OR")
-        & (errors[prediction_column] == "CG")
+        &
+        (errors[prediction_column] == "CG")
     )
 
-    false_negative_mask = (
+    fn_mask = (
         (errors["true_label"] == "CG")
-        & (errors[prediction_column] == "OR")
+        &
+        (errors[prediction_column] == "OR")
     )
 
     errors.loc[
-        false_positive_mask,
+        fp_mask,
         "error_type"
     ] = "FP"
 
     errors.loc[
-        false_negative_mask,
+        fn_mask,
         "error_type"
     ] = "FN"
 
     errors = errors[
-        errors["error_type"].isin(["FP", "FN"])
+        errors["error_type"].isin(
+            ["FP", "FN"]
+        )
     ].copy()
 
-    keep_columns = [
-        "review_id",
-        "model",
-        "setting",
-        "category",
-        "true_label",
-        prediction_column,
-        "error_type",
-        "text_",
+    errors = errors[
+        [
+            "review_id",
+            "model",
+            "setting",
+            "category",
+            "true_label",
+            prediction_column,
+            "error_type",
+            "text_",
+        ]
     ]
-
-    errors = errors[keep_columns]
 
     errors = errors.rename(
         columns={
-            prediction_column: "predicted_label"
+            prediction_column:
+                "predicted_label"
         }
     )
 
@@ -434,50 +620,112 @@ def extract_errors(
 
 
 # ============================================================
-# Evaluate one setting
+# DistilBERT error analysis
 # ============================================================
 
-def evaluate_setting(
+def extract_distilbert_errors(
+    results,
+    setting
+):
+    """Extract DistilBERT FP and FN examples."""
+
+    errors = results[
+        results["true_label"]
+        != results["pred_label"]
+    ].copy()
+
+    errors["model"] = "DistilBERT"
+    errors["setting"] = setting
+
+    errors["error_type"] = np.where(
+        (
+            (errors["true_label"] == 0)
+            &
+            (errors["pred_label"] == 1)
+        ),
+        "FP",
+        "FN"
+    )
+
+    errors = errors[
+        [
+            "review_id",
+            "model",
+            "setting",
+            "category",
+            "true_label",
+            "pred_label",
+            "score_CG",
+            "error_type",
+            "text_",
+        ]
+    ]
+
+    errors = errors.rename(
+        columns={
+            "pred_label":
+                "predicted_label"
+        }
+    )
+
+    return errors
+
+
+# ============================================================
+# Evaluate classical models
+# ============================================================
+
+def evaluate_classical(
     setting,
     dataset
 ):
-    """
-    Evaluate Logistic Regression and Linear SVM for one setting.
-    """
-    prediction_path = PREDICTION_FILES[setting]
-    test_id_path = TEST_ID_FILES[setting]
+    """Evaluate LR and SVM for one setting."""
+
+    prediction_path = (
+        CLASSICAL_FILES[setting]
+    )
+
+    test_id_path = (
+        TEST_ID_FILES[setting]
+    )
 
     print(
         f"\n{'=' * 60}"
     )
+
     print(
+        f"CLASSICAL - "
         f"{setting.upper()} TEST"
     )
+
     print(
         f"{'=' * 60}"
     )
 
     if not prediction_path.exists():
+
         print(
-            f"Prediction file not found: "
-            f"{prediction_path}"
+            f"Skipping classical {setting}: "
+            f"{prediction_path} not found."
         )
+
         return [], []
 
-    predictions = load_predictions(
-        prediction_path
+    predictions = (
+        load_classical_predictions(
+            prediction_path
+        )
     )
 
     test_ids = load_test_ids(
         test_id_path
     )
 
-    # Stop evaluation if predictions do not correspond
-    # to the correct test set.
     if not check_test_ids(
         predictions,
         test_ids
     ):
+
         print(
             "Evaluation stopped because "
             "test IDs do not match."
@@ -485,13 +733,11 @@ def evaluate_setting(
 
         return [], []
 
-    check_true_labels(
+    check_classical_true_labels(
         predictions,
         dataset
     )
 
-    # Attach category and text for later category metrics
-    # and error analysis.
     results = predictions.merge(
         dataset[
             [
@@ -504,22 +750,18 @@ def evaluate_setting(
         how="left"
     )
 
-    if results["category"].isna().any():
-        raise ValueError(
-            "Some reviews could not be matched "
-            "to the original dataset."
-        )
-
-    metric_rows = []
-    error_frames = []
-
-    # Convert true labels once.
     y_true = (
         results["true_label"]
         .map(LABEL_MAP)
     )
 
-    for model_name, prediction_column in MODEL_COLUMNS.items():
+    metric_rows = []
+    error_frames = []
+
+    for (
+        model_name,
+        prediction_column
+    ) in CLASSICAL_MODEL_COLUMNS.items():
 
         print(
             f"\n--- {model_name} ---"
@@ -535,39 +777,9 @@ def evaluate_setting(
             y_pred
         )
 
-        print(
-            f"Accuracy:     "
-            f"{metrics['accuracy']:.4f}"
+        print_metrics(
+            metrics
         )
-
-        print(
-            f"CG Precision: "
-            f"{metrics['cg_precision']:.4f}"
-        )
-
-        print(
-            f"CG Recall:    "
-            f"{metrics['cg_recall']:.4f}"
-        )
-
-        print(
-            f"CG F1:        "
-            f"{metrics['cg_f1']:.4f}"
-        )
-
-        print(
-            "Confusion Matrix "
-            f"(TN={metrics['tn']}, "
-            f"FP={metrics['fp']}, "
-            f"FN={metrics['fn']}, "
-            f"TP={metrics['tp']})"
-        )
-
-        metric_rows.append({
-            "model": model_name,
-            "setting": setting,
-            **metrics,
-        })
 
         save_confusion_matrix(
             y_true,
@@ -576,32 +788,199 @@ def evaluate_setting(
             setting
         )
 
-        errors = extract_errors(
-            results,
-            model_name,
-            prediction_column,
-            setting
+        metric_rows.append({
+            "model": model_name,
+            "setting": setting,
+            **metrics,
+        })
+
+        errors = (
+            extract_classical_errors(
+                results,
+                model_name,
+                prediction_column,
+                setting
+            )
         )
 
         error_frames.append(
             errors
         )
 
-    return metric_rows, error_frames
+    return (
+        metric_rows,
+        error_frames
+    )
 
 
 # ============================================================
-# Per-category metrics
+# Evaluate DistilBERT
 # ============================================================
 
-def compute_category_metrics(
-    category_predictions,
+def evaluate_distilbert(
+    setting,
     dataset
 ):
-    """
-    Compute separate metrics for each unseen test category.
-    """
-    results = category_predictions.merge(
+    """Evaluate DistilBERT for one setting."""
+
+    prediction_path = (
+        DISTILBERT_FILES[setting]
+    )
+
+    test_id_path = (
+        TEST_ID_FILES[setting]
+    )
+
+    print(
+        f"\n{'=' * 60}"
+    )
+
+    print(
+        f"DISTILBERT - "
+        f"{setting.upper()} TEST"
+    )
+
+    print(
+        f"{'=' * 60}"
+    )
+
+    if not prediction_path.exists():
+
+        print(
+            f"Skipping DistilBERT {setting}: "
+            f"{prediction_path} not found."
+        )
+
+        return [], []
+
+    predictions = (
+        load_distilbert_predictions(
+            prediction_path
+        )
+    )
+
+    test_ids = load_test_ids(
+        test_id_path
+    )
+
+    if not check_test_ids(
+        predictions,
+        test_ids
+    ):
+
+        print(
+            "Evaluation stopped because "
+            "test IDs do not match."
+        )
+
+        return [], []
+
+    check_distilbert_true_labels(
+        predictions,
+        dataset
+    )
+
+    results = predictions.merge(
+        dataset[
+            [
+                "review_id",
+                "category",
+                "text_",
+            ]
+        ],
+        on="review_id",
+        how="left"
+    )
+
+    y_true = results["true_label"]
+    y_pred = results["pred_label"]
+
+    metrics = compute_metrics(
+        y_true,
+        y_pred
+    )
+
+    print(
+        "\n--- DistilBERT ---"
+    )
+
+    print_metrics(
+        metrics
+    )
+
+    save_confusion_matrix(
+        y_true,
+        y_pred,
+        "DistilBERT",
+        setting
+    )
+
+    metric_row = {
+        "model": "DistilBERT",
+        "setting": setting,
+        **metrics,
+    }
+
+    errors = (
+        extract_distilbert_errors(
+            results,
+            setting
+        )
+    )
+
+    return (
+        [metric_row],
+        [errors]
+    )
+
+
+# ============================================================
+# Print metrics
+# ============================================================
+
+def print_metrics(metrics):
+    """Print metrics consistently."""
+
+    print(
+        f"Accuracy:     "
+        f"{metrics['accuracy']:.4f}"
+    )
+
+    print(
+        f"CG Precision: "
+        f"{metrics['cg_precision']:.4f}"
+    )
+
+    print(
+        f"CG Recall:    "
+        f"{metrics['cg_recall']:.4f}"
+    )
+
+    print(
+        f"CG F1:        "
+        f"{metrics['cg_f1']:.4f}"
+    )
+
+    print(
+        "Confusion Matrix "
+        f"(TN={metrics['tn']}, "
+        f"FP={metrics['fp']}, "
+        f"FN={metrics['fn']}, "
+        f"TP={metrics['tp']})"
+    )
+
+
+# ============================================================
+# Classical per-category metrics
+# ============================================================
+
+def compute_classical_category_metrics(
+    predictions,
+    dataset
+):
+    """Compute LR/SVM metrics per unseen category."""
+
+    results = predictions.merge(
         dataset[
             [
                 "review_id",
@@ -614,19 +993,25 @@ def compute_category_metrics(
 
     rows = []
 
-    for category_name, category_df in results.groupby(
-        "category"
-    ):
+    for (
+        category_name,
+        category_df
+    ) in results.groupby("category"):
 
         y_true = (
             category_df["true_label"]
             .map(LABEL_MAP)
         )
 
-        for model_name, prediction_column in MODEL_COLUMNS.items():
+        for (
+            model_name,
+            prediction_column
+        ) in CLASSICAL_MODEL_COLUMNS.items():
 
             y_pred = (
-                category_df[prediction_column]
+                category_df[
+                    prediction_column
+                ]
                 .map(LABEL_MAP)
             )
 
@@ -638,9 +1023,56 @@ def compute_category_metrics(
             rows.append({
                 "model": model_name,
                 "category": category_name,
-                "n_reviews": len(category_df),
+                "n_reviews": len(
+                    category_df
+                ),
                 **metrics,
             })
+
+    return rows
+
+
+# ============================================================
+# DistilBERT per-category metrics
+# ============================================================
+
+def compute_distilbert_category_metrics(
+    predictions,
+    dataset
+):
+    """Compute DistilBERT metrics per unseen category."""
+
+    results = predictions.merge(
+        dataset[
+            [
+                "review_id",
+                "category",
+            ]
+        ],
+        on="review_id",
+        how="left"
+    )
+
+    rows = []
+
+    for (
+        category_name,
+        category_df
+    ) in results.groupby("category"):
+
+        metrics = compute_metrics(
+            category_df["true_label"],
+            category_df["pred_label"]
+        )
+
+        rows.append({
+            "model": "DistilBERT",
+            "category": category_name,
+            "n_reviews": len(
+                category_df
+            ),
+            **metrics,
+        })
 
     return rows
 
@@ -651,62 +1083,106 @@ def compute_category_metrics(
 
 if __name__ == "__main__":
 
-    # --------------------------------------------------------
-    # Load dataset
-    # --------------------------------------------------------
-
     dataset = load_dataset()
 
     all_metric_rows = []
     all_error_frames = []
 
-    # --------------------------------------------------------
-    # Standard evaluation
-    # --------------------------------------------------------
+    # ========================================================
+    # Classical - Standard
+    # ========================================================
 
-    standard_metrics, standard_errors = evaluate_setting(
+    (
+        classical_standard_metrics,
+        classical_standard_errors
+    ) = evaluate_classical(
         "standard",
         dataset
     )
 
     all_metric_rows.extend(
-        standard_metrics
+        classical_standard_metrics
     )
 
     all_error_frames.extend(
-        standard_errors
+        classical_standard_errors
     )
 
-    # --------------------------------------------------------
-    # Category-held-out evaluation
-    # --------------------------------------------------------
+    # ========================================================
+    # Classical - Category
+    # ========================================================
 
-    category_metrics, category_errors = evaluate_setting(
+    (
+        classical_category_metrics,
+        classical_category_errors
+    ) = evaluate_classical(
         "category",
         dataset
     )
 
     all_metric_rows.extend(
-        category_metrics
+        classical_category_metrics
     )
 
     all_error_frames.extend(
-        category_errors
+        classical_category_errors
     )
 
-    # --------------------------------------------------------
-    # Save overall metrics
-    # --------------------------------------------------------
+    # ========================================================
+    # DistilBERT - Standard
+    # ========================================================
+
+    (
+        distilbert_standard_metrics,
+        distilbert_standard_errors
+    ) = evaluate_distilbert(
+        "standard",
+        dataset
+    )
+
+    all_metric_rows.extend(
+        distilbert_standard_metrics
+    )
+
+    all_error_frames.extend(
+        distilbert_standard_errors
+    )
+
+    # ========================================================
+    # DistilBERT - Category
+    # ========================================================
+
+    (
+        distilbert_category_metrics,
+        distilbert_category_errors
+    ) = evaluate_distilbert(
+        "category",
+        dataset
+    )
+
+    all_metric_rows.extend(
+        distilbert_category_metrics
+    )
+
+    all_error_frames.extend(
+        distilbert_category_errors
+    )
+
+    # ========================================================
+    # Save overall metrics - all 6 runs
+    # ========================================================
 
     if all_metric_rows:
 
-        overall_metrics_df = pd.DataFrame(
-            all_metric_rows
+        overall_metrics_df = (
+            pd.DataFrame(
+                all_metric_rows
+            )
         )
 
         overall_metrics_path = (
             METRICS_DIR
-            / "classical_overall_metrics.csv"
+            / "overall_metrics.csv"
         )
 
         overall_metrics_df.to_csv(
@@ -719,58 +1195,96 @@ if __name__ == "__main__":
             f"{overall_metrics_path}"
         )
 
-    # --------------------------------------------------------
+    # ========================================================
     # Per-category metrics
-    # --------------------------------------------------------
+    # ========================================================
 
-    category_prediction_path = (
-        PREDICTION_FILES["category"]
+    category_metric_rows = []
+
+    # Classical
+    classical_category_path = (
+        CLASSICAL_FILES["category"]
     )
 
-    if category_prediction_path.exists():
+    if classical_category_path.exists():
 
-        category_predictions = load_predictions(
-            category_prediction_path
+        predictions = (
+            load_classical_predictions(
+                classical_category_path
+            )
         )
 
-        category_test_ids = load_test_ids(
+        test_ids = load_test_ids(
             TEST_ID_FILES["category"]
         )
 
         if check_test_ids(
-            category_predictions,
-            category_test_ids
+            predictions,
+            test_ids
         ):
 
-            category_metric_rows = (
-                compute_category_metrics(
-                    category_predictions,
+            category_metric_rows.extend(
+                compute_classical_category_metrics(
+                    predictions,
                     dataset
                 )
             )
 
-            category_metrics_df = pd.DataFrame(
+    # DistilBERT
+    distilbert_category_path = (
+        DISTILBERT_FILES["category"]
+    )
+
+    if distilbert_category_path.exists():
+
+        predictions = (
+            load_distilbert_predictions(
+                distilbert_category_path
+            )
+        )
+
+        test_ids = load_test_ids(
+            TEST_ID_FILES["category"]
+        )
+
+        if check_test_ids(
+            predictions,
+            test_ids
+        ):
+
+            category_metric_rows.extend(
+                compute_distilbert_category_metrics(
+                    predictions,
+                    dataset
+                )
+            )
+
+    if category_metric_rows:
+
+        category_metrics_df = (
+            pd.DataFrame(
                 category_metric_rows
             )
+        )
 
-            category_metrics_path = (
-                METRICS_DIR
-                / "classical_category_metrics.csv"
-            )
+        category_metrics_path = (
+            METRICS_DIR
+            / "category_metrics.csv"
+        )
 
-            category_metrics_df.to_csv(
-                category_metrics_path,
-                index=False
-            )
+        category_metrics_df.to_csv(
+            category_metrics_path,
+            index=False
+        )
 
-            print(
-                f"Saved category metrics: "
-                f"{category_metrics_path}"
-            )
+        print(
+            f"Saved category metrics: "
+            f"{category_metrics_path}"
+        )
 
-    # --------------------------------------------------------
-    # Save error analysis data
-    # --------------------------------------------------------
+    # ========================================================
+    # Save combined error analysis
+    # ========================================================
 
     if all_error_frames:
 
@@ -781,7 +1295,7 @@ if __name__ == "__main__":
 
         errors_path = (
             METRICS_DIR
-            / "classical_errors.csv"
+            / "error_analysis.csv"
         )
 
         errors_df.to_csv(
@@ -794,16 +1308,14 @@ if __name__ == "__main__":
             f"{errors_path}"
         )
 
-    # --------------------------------------------------------
-    # Finish
-    # --------------------------------------------------------
-
     print(
         "\n==================================="
     )
+
     print(
-        "Classical evaluation completed."
+        "Full evaluation completed."
     )
+
     print(
         "==================================="
     )

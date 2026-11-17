@@ -1,0 +1,21 @@
+{
+  "source": "standard train split (no val/test text used)",
+  "n_reviews": 28288,
+  "mean": 84.48402149321267,
+  "max": 979,
+  "p50": 48.0,
+  "p75": 105.0,
+  "p90": 213.0,
+  "p95": 286.0,
+  "p98": 346.0,
+  "p99": 390.130000000001,
+  "p99.5": 417.0,
+  "rule": "max_length = p99 rounded up to a multiple of 32, capped at 512",
+  "chosen_max_length": 416,
+  "pct_truncated_at_128": 20.004949095022624,
+  "pct_truncated_at_192": 11.85308257918552,
+  "pct_truncated_at_256": 6.858031674208146,
+  "pct_truncated_at_320": 3.195701357466063,
+  "pct_truncated_at_384": 1.0852658371040724,
+  "pct_truncated_at_512": 0.09191176470588235
+}
