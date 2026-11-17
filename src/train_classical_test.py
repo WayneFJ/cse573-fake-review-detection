@@ -16,11 +16,11 @@ from sklearn.metrics import f1_score
 # Paths
 # ============================================================
 
-DATA_PATH = Path("cse573-fake-review-detection\\data\\raw\\fake reviews dataset.csv")
-SPLITS_DIR = Path("cse573-fake-review-detection\\data\\splits")
+DATA_PATH = Path("data\\raw\\fake reviews dataset.csv")
+SPLITS_DIR = Path("data\\splits")
 
 # Keep test outputs separate from the original teammate files.
-ARTIFACT_DIR = Path("cse573-fake-review-detection\\data\\classical_model_artifacts\\test")
+ARTIFACT_DIR = Path("data\\classical_model_artifacts\\tfidf-logistic-svm")
 ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
 
 
