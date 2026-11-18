@@ -3,6 +3,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from statsmodels.stats.contingency_tables import mcnemar
 
 from sklearn.metrics import (
     accuracy_score,
@@ -1075,6 +1076,59 @@ def compute_distilbert_category_metrics(
 
     return rows
 
+# ============================================================
+# McNemar's Test for Statistical Significance
+# ============================================================
+
+def compute_mcnemars_test(dataset):
+    """
+    Compute McNemar's test comparing DistilBERT against 
+    Logistic Regression and Linear SVM for each setting.
+    """
+    mcnemar_rows = []
+
+    for setting in ["standard", "category"]:
+        test_ids = load_test_ids(TEST_ID_FILES[setting])
+        classical = load_classical_predictions(CLASSICAL_FILES[setting])
+        bert = load_distilbert_predictions(DISTILBERT_FILES[setting])
+
+        merged = (
+            test_ids[["review_id"]]
+            .merge(classical, on="review_id", how="inner")
+            .merge(bert, on="review_id", how="inner", suffixes=("_classical", "_bert"))
+        )
+
+        y_true = merged["true_label_classical"].map(LABEL_MAP).to_numpy()
+        
+        y_bert = merged["pred_label"].to_numpy()
+
+        for model_name, col_name in CLASSICAL_MODEL_COLUMNS.items():
+            y_classical = merged[col_name].map(LABEL_MAP).to_numpy()
+            # Construct 2x2 contingency table:
+            # [ [ Both Correct, Classical Correct / BERT Wrong ],
+            #   [ Classical Wrong / BERT Correct, Both Incorrect ] ]
+            both_correct = np.sum((y_classical == y_true) & (y_bert == y_true))
+            classical_right_bert_wrong = np.sum((y_classical == y_true) & (y_bert != y_true))
+            classical_wrong_bert_right = np.sum((y_classical != y_true) & (y_bert == y_true))
+            both_incorrect = np.sum((y_classical != y_true) & (y_bert != y_true))
+
+            table = [
+                [int(both_correct), int(classical_right_bert_wrong)],
+                [int(classical_wrong_bert_right), int(both_incorrect)]
+            ]
+
+            result = mcnemar(table, exact=False, correction=True)
+
+            mcnemar_rows.append({
+                "setting": setting,
+                "model_comparison": f"DistilBERT vs {model_name}",
+                "statistic": float(result.statistic),
+                "p_value": float(result.pvalue),
+                "statistically_significant_0.05": bool(result.pvalue < 0.05)
+            })
+
+    return mcnemar_rows
+
 
 # ============================================================
 # Main
@@ -1208,6 +1262,32 @@ if __name__ == "__main__":
             f"\nSaved overall metrics: "
             f"{overall_metrics_path}"
         )
+
+    # ========================================================
+    # McNemar's Test Significance Evaluation
+    # ========================================================
+
+    mcnemar_rows = compute_mcnemars_test(dataset)
+
+    if mcnemar_rows:
+
+        mcnemar_df = (
+            pd.DataFrame(
+                mcnemar_rows
+            )
+        )
+
+        mcnemar_path = (
+            METRICS_DIR 
+            / "mcnemars_test_results.csv"
+        )
+
+        mcnemar_df.to_csv(
+            mcnemar_path, 
+            index=False
+        )
+        
+        print(f"Saved McNemar's test results: {mcnemar_path}")
 
     # ========================================================
     # Per-category metrics

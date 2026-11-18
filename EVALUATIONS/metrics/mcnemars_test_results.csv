@@ -1,0 +1,5 @@
+setting,model_comparison,statistic,p_value,statistically_significant_0.05
+standard,DistilBERT vs Logistic Regression,381.85876623376623,4.900960390470287e-85,True
+standard,DistilBERT vs Linear SVM,372.21324717285944,6.170287851441023e-83,True
+category,DistilBERT vs Logistic Regression,1000.8038057742782,1.2010125971209666e-219,True
+category,DistilBERT vs Linear SVM,1016.4938590820943,4.667932163912703e-223,True
