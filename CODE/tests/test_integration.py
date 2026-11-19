@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "CODE/src"))
 import evaluate
-from compare_results import load_tables, validate_metrics
+from compare_results import load_tables, validate_metrics, load_mcnemar
 from predict import artifact_path, load_model, predict_review
 
 
@@ -149,3 +149,91 @@ def test_streamlit_controls_and_results():
     assert not app.exception and app.metric
     app.sidebar.radio[0].set_value("Explore results").run()
     assert not app.exception and len(app.dataframe) >= 3
+
+
+def test_mcnemar_reference_values_and_alignment(tmp_path, monkeypatch):
+    from scipy.stats import chi2
+
+    dataset = evaluate.load_dataset()
+    actual = pd.DataFrame(evaluate.compute_mcnemars_test(dataset))
+    expected = load_mcnemar()
+    pd.testing.assert_frame_equal(actual, expected, rtol=1e-12, atol=0)
+    for row, (b, c) in zip(actual.itertuples(), [(65, 551), (69, 550), (144, 1380), (146, 1401)]):
+        statistic = (abs(b - c) - 1) ** 2 / (b + c)
+        assert np.isclose(row.statistic, statistic)
+        assert np.isclose(row.p_value, chi2.sf(statistic, 1), rtol=1e-12, atol=0)
+    path = tmp_path / "missing_review.csv"
+    pd.read_csv(evaluate.DISTILBERT_FILES["standard"]).iloc[1:].to_csv(path, index=False)
+    monkeypatch.setitem(evaluate.DISTILBERT_FILES, "standard", path)
+    with pytest.raises(ValueError, match="IDs"):
+        evaluate.compute_mcnemars_test(dataset)
+
+
+def test_mcnemar_identical_correctness(monkeypatch):
+    monkeypatch.setattr(evaluate, "validate_inputs", lambda dataset: None)
+    monkeypatch.setattr(evaluate, "load_test_ids", lambda path: pd.DataFrame({"review_id": [0, 1]}))
+    monkeypatch.setattr(evaluate, "load_classical_predictions", lambda path: pd.DataFrame({
+        "review_id": [0, 1], "true_label": ["OR", "CG"],
+        "predicted_label_model1": ["OR", "OR"], "predicted_label_model2": ["OR", "OR"]}))
+    monkeypatch.setattr(evaluate, "load_distilbert_predictions", lambda path: pd.DataFrame({
+        "review_id": [0, 1], "true_label": [0, 1], "pred_label": [0, 0], "score_CG": [.1, .2]}))
+    rows = evaluate.compute_mcnemars_test(None)
+    assert all(r["statistic"] == 0 and r["p_value"] == 1 and not r["statistically_significant_0.05"] for r in rows)
+
+
+def test_demo_all_models_and_optional_file_failures(monkeypatch):
+    import torch
+    import streamlit as st
+    import predict
+    from streamlit.testing.v1 import AppTest
+
+    torch.set_num_threads(4)
+    st.cache_data.clear()
+    original_predict = predict.predict_review
+    calls = []
+    def counted(text, loaded):
+        calls.append((loaded["model"], loaded["setting"]))
+        return original_predict(text, loaded)
+    monkeypatch.setattr(predict, "predict_review", counted)
+    app = AppTest.from_file(str(ROOT / "CODE/demo/app.py"), default_timeout=120).run()
+    for setting in ("standard", "category"):
+        app.selectbox[0].set_value(setting)
+        app.multiselect[0].set_value(["lr", "svm", "distilbert"])
+        app.text_area[0].set_value("Caf\u00e9 headphones: clear calls, but tight after an hour. \u975e\u5e38\u597d")
+        app.button[0].click().run()
+        assert not app.exception and not app.error and len(app.metric) == 3
+        count = len(calls)
+        app.run()
+        assert len(calls) == count
+    assert len(calls) == 6
+    app.multiselect[0].set_value([])
+    app.button[0].click().run()
+    assert any("Select at least" in w.value for w in app.warning) and len(calls) == 6
+    app.multiselect[0].set_value(["distilbert"])
+    app.text_area[0].set_value("good " * 600)
+    app.button[0].click().run()
+    assert not app.exception and any("truncated" in w.value for w in app.warning)
+    # A malformed optional manifest must not take down the prediction page.
+    read_text = Path.read_text
+    monkeypatch.setattr(Path, "read_text", lambda path, *a, **kw: "{" if path.name == "recovery_manifest.json" else read_text(path, *a, **kw))
+    app.run()
+    assert not app.exception and any("Recovery metadata" in w.value for w in app.warning)
+    read_csv = pd.read_csv
+    def malformed_raw(path, *a, **kw):
+        return pd.DataFrame({"wrong_column": [1]}) if Path(path).name == "fake_reviews.csv" else read_csv(path, *a, **kw)
+    monkeypatch.setattr(pd, "read_csv", malformed_raw)
+    app.sidebar.radio[0].set_value("Explore results").run()
+    assert not app.exception and not app.error
+    assert any("Local review text" in w.value for w in app.warning)
+    paired = next(frame.value for frame in app.dataframe if "p_value" in frame.value.columns)
+    assert paired.p_value.str.contains("e-").all()  # Never round tiny p-values to zero.
+    st.cache_data.clear()
+    def missing_examples(path, *a, **kw):
+        if Path(path).name == "representative_errors.csv":
+            raise FileNotFoundError("missing example file")
+        return read_csv(path, *a, **kw)
+    monkeypatch.setattr(pd, "read_csv", missing_examples)
+    app.run()
+    assert not app.exception and not app.error
+    assert any("Error examples are unavailable" in w.value for w in app.warning)
+    st.cache_data.clear()

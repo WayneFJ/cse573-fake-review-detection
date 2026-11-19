@@ -43,7 +43,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Until the demo PR is merged, switch to the `Wayne` branch after cloning. Access to the repository requires the appropriate GitHub permissions.
+The demo is included in `main`. Access to the repository requires the appropriate GitHub permissions.
 
 The verified local environment is **Python 3.12.10, Windows AMD64**. Use an interpreter architecture supported by the pinned packages; an ARM-based computer does not necessarily run an ARM Python interpreter. On Linux/macOS, create the environment with `python3.12 -m venv .venv` and substitute `.venv/bin/python` for `.\.venv\Scripts\python.exe`. Those platforms have not been separately verified for the demo.
 
@@ -274,7 +274,7 @@ The saved benchmark reports the following values, rounded to two decimal places:
 | Linear SVM | 90.07% | 90.04% | 81.13% | 77.97% | 12.07 |
 | DistilBERT | 98.00% | 98.02% | 97.26% | 97.30% | 0.72 |
 
-DistilBERT has the highest observed F1 in both experiments. All three models decline on the held-out categories. See [findings](docs/findings.md) for category comparisons, errors, and weighted terms. These are results for one fixed split, not a statistical significance claim.
+DistilBERT has the highest observed F1 in both experiments. All three models decline on the held-out categories. See [findings](docs/findings.md) for category comparisons, errors, and weighted terms. McNemar tests additionally found different paired error rates between DistilBERT and each baseline in both settings (all four unadjusted p-values below 0.05). Those tests concern correctness on the same test reviews, not significance of F1 differences or generalization gaps.
 
 ### Prediction inputs
 
@@ -294,6 +294,7 @@ Unless noted otherwise, these files are under `EVALUATIONS/metrics/`.
 | Output | Contents |
 |---|---|
 | `overall_metrics.csv` | Six rows: model, setting, accuracy, CG precision/recall/F1, and TN/FP/FN/TP. Metrics are fractions in [0,1]. |
+| `mcnemars_test_results.csv` | Four paired DistilBERT-versus-baseline error-rate comparisons: continuity-corrected chi-square statistic, unadjusted p-value, and significance at 0.05. |
 | `category_metrics.csv` | Three models Ã— two unseen categories, including review counts and the same metrics. |
 | `error_analysis.csv` | Misclassified review IDs, model/setting, category, labels, error type, and available CG scores. Classical scores are absent. |
 | `model_comparison.csv` | Validated overall metrics with test counts. |

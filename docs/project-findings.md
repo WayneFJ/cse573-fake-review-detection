@@ -198,7 +198,20 @@ Define the generalization gap as **standard CG F1 minus category CG F1**, expres
 | Linear SVM | 12.07 percentage points |
 | DistilBERT | 0.72 percentage points |
 
-This comparison describes two separately trained models evaluated on different test sets. It is not a paired before/after measurement on identical examples, and it does not isolate category shift as the only possible cause. There are no repeated-seed confidence intervals or significance tests in the current outputs.
+This comparison describes two separately trained models evaluated on different test sets. It is not a paired before/after measurement on identical examples, and it does not isolate category shift as the only possible cause. No repeated-seed confidence intervals or significance tests of the F1 gap were computed. Paired error-rate tests within each setting are reported below.
+
+### Paired error-rate comparisons (McNemar)
+
+McNemar's test compares whether two classifiers have equal marginal error rates when evaluated on the same reviews. The added evaluation compares DistilBERT with LR and SVM separately in each setting, using the original reference predictions aligned by review ID. It uses the asymptotic chi-square test with continuity correction (`exact=False`, `correction=True`), as documented by [statsmodels](https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html).
+
+| Setting | Baseline | Baseline correct / DistilBERT wrong | Baseline wrong / DistilBERT correct | Chi-square | Unadjusted p-value |
+|---|---|---:|---:|---:|---:|
+| Standard | Logistic Regression | 65 | 551 | 381.859 | 4.901e-85 |
+| Standard | Linear SVM | 69 | 550 | 372.213 | 6.170e-83 |
+| Category | Logistic Regression | 144 | 1,380 | 1000.804 | 1.201e-219 |
+| Category | Linear SVM | 146 | 1,401 | 1016.494 | 4.668e-223 |
+
+All four comparisons reject equal marginal error rates at alpha = 0.05. The discordant counts favor DistilBERT: it correctly classifies substantially more reviews missed by each baseline than the reverse. The exported p-values are unadjusted; all four also fall below a Bonferroni threshold of 0.0125 for these four comparisons. These results concern paired correctness on the fixed test sets, not statistical significance of CG F1 differences or of the standard-minus-category F1 gap. They do not measure variation across training seeds or category assignments. Source: [mcnemars_test_results.csv](../EVALUATIONS/metrics/mcnemars_test_results.csv).
 
 ### Held-out category results
 
@@ -288,7 +301,7 @@ Retrospective application of the same percentile/rounding/cap rule to each exper
 
 - The dataset represents one source of original reviews and one generator family. No result here establishes detection of newer generators, human-written deceptive reviews, other languages, or other platforms.
 - Exact-text duplicates were removed, but near-duplicate similarity and product/reviewer-level overlap were not audited as grouping constraints.
-- One seed and one category assignment were evaluated. No repeated-seed uncertainty, significance testing, or leave-one-category-out study is available.
+- One seed and one category assignment were evaluated. McNemar tests compare model error rates within each fixed test partition; no repeated-seed uncertainty or leave-one-category-out study is available.
 - No probability calibration study was performed. A probability-looking output is not a verified real-world likelihood of deception; SVM margins are not probabilities at all.
 - The category experiment uses different validation and test categories. Its lower classical scores may reflect several distribution differences, not a single demonstrated causal mechanism.
 - Historical timing measurements have different hardware and measurement scopes. Interactive CPU latency cannot be inferred from GPU batch averages.
