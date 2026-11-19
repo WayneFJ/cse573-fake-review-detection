@@ -54,6 +54,19 @@ def load_tables(root=ROOT):
     return overall, category
 
 
+def load_mcnemar(root=ROOT):
+    table = pd.read_csv(Path(root) / "EVALUATIONS/metrics/mcnemars_test_results.csv")
+    expected = {(s, f"DistilBERT vs {m}") for s in ("standard", "category") for m in MODELS[:2]}
+    if len(table) != 4 or set(zip(table.setting, table.model_comparison)) != expected:
+        raise ValueError("Expected four unique McNemar comparisons")
+    values = table[["statistic", "p_value"]].to_numpy(dtype=float)
+    if not np.isfinite(values).all() or (values < 0).any() or (table.p_value > 1).any():
+        raise ValueError("Invalid McNemar statistic or p-value")
+    if not table["statistically_significant_0.05"].eq(table.p_value < .05).all():
+        raise ValueError("McNemar significance flags disagree with p-values")
+    return table
+
+
 def cost_table(overall, root=ROOT):
     root = Path(root)
     classical = pd.read_csv(root / "DATA/classical_model_artifacts/test/training_inference_times.csv")
@@ -132,7 +145,7 @@ def main():
     findings = ["# Comparison findings", "", "All metrics below come from the shared evaluator, using CG as the positive class.", ""]
     for model in MODELS:
         findings.append(f"- {model}: standard F1 {f1.loc[model, 'standard']:.2%}; category F1 {f1.loc[model, 'category']:.2%}; decrease {gap.loc[model]:.2f} percentage points.")
-    findings += ["", "DistilBERT has the highest observed F1 in both settings. All three decline on the held-out categories. These are single fixed-split results, not a statistical significance claim.",
+    findings += ["", "DistilBERT has the highest observed F1 in both settings. All three decline on the held-out categories. F1 differences are descriptive; McNemar's tests separately compare paired correctness within each test partition, not F1 or the cross-setting gap.",
                  "", "The category gap is descriptive: training/test composition differs between experiments. This benchmark covers original Amazon versus GPT-2-generated text, not universal fraud detection.",
                  "", "## Errors and interpretation", "",
                  "Representative errors use the first two review IDs per model/setting/FP-or-FN group; selection is deterministic, not a claim of typicality. Join IDs to local text to inspect wording. Classical category errors are dominated by missed CG reviews (false negatives).",
@@ -141,6 +154,13 @@ def main():
                  "Training charts compare classical final fits against transformer selected-checkpoint epochs. Tuning time is separate in cost_comparison.csv. Classical hardware was not recorded; transformer timings used an A100 and batched inference. Live CPU latency is measured separately in the demo.",
                  "", "See README and the recovery, artifact, token-length, and inference verification manifests for reproduction limitations. Original transformer length selection used standard-training text for both experiments; the retrospective per-experiment audit records whether the same choice follows from category-training text alone."]
     terms_path = ROOT / "DATA/classical_model_artifacts/test/important_tfidf_terms.csv"
+    if (output / "mcnemars_test_results.csv").exists():
+        paired = load_mcnemar()
+        findings += ["", "## Paired error-rate comparisons", "",
+                     "Continuity-corrected asymptotic McNemar tests on the reference predictions (unadjusted p-values; alpha = 0.05):", ""]
+        for row in paired.itertuples(index=False):
+            findings.append(f"- {row.setting}, {row.model_comparison}: chi-square {row.statistic:.3f}; p = {row.p_value:.3e}.")
+        findings += ["", "These tests concern equal marginal error rates on paired test reviews. They do not establish significance of CG F1 differences, generalization gaps, or performance across repeated training runs."]
     if terms_path.exists():
         terms = pd.read_csv(terms_path)
         findings += ["", "## Highest-weight terms", ""]

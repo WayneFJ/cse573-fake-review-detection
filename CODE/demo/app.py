@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "CODE/src"))
 import pandas as pd
 import streamlit as st
 
-from compare_results import load_tables, cost_table
+from compare_results import load_tables, cost_table, load_mcnemar
 from predict import MODELS, SETTINGS, artifact_path, load_model, predict_review
 
 st.set_page_config(page_title="Review Lab | Group 21", page_icon="🔎", layout="wide")
@@ -25,9 +25,12 @@ def error_examples():
     errors = pd.read_csv(ROOT / "EVALUATIONS/metrics/representative_errors.csv")
     raw = ROOT / "DATA/raw/fake_reviews.csv"
     if raw.exists():
-        reviews = pd.read_csv(raw)
-        reviews.insert(0, "review_id", range(len(reviews)))
-        errors = errors.merge(reviews[["review_id", "text_"]], on="review_id", how="left", validate="many_to_one")
+        try:
+            reviews = pd.read_csv(raw)
+            reviews.insert(0, "review_id", range(len(reviews)))
+            errors = errors.merge(reviews[["review_id", "text_"]], on="review_id", how="left", validate="many_to_one")
+        except (OSError, ValueError, KeyError):
+            st.warning("Local review text could not be read. Error IDs and labels are still available; check DATA/raw/fake_reviews.csv.")
     return errors
 
 
@@ -85,9 +88,12 @@ if view == "Try a review":
     st.caption("Models use review text only. Selecting an experiment selects its separately trained models.")
     manifest = ROOT / "DATA/classical_model_artifacts/test/recovery_manifest.json"
     if manifest.exists():
-        drift = sum(r["reference_label_mismatches"] for r in json.loads(manifest.read_text())["models"])
-        if drift:
-            st.caption(f"Reproduction note: recovered classical pipelines differ from published reference labels on {drift} test review(s). Published benchmark results remain unchanged; see README.")
+        try:
+            drift = sum(r["reference_label_mismatches"] for r in json.loads(manifest.read_text())["models"])
+            if drift:
+                st.caption(f"Reproduction note: recovered classical pipelines differ from published reference labels on {drift} test review(s). Published benchmark results remain unchanged; see README.")
+        except (OSError, ValueError, KeyError, TypeError):
+            st.warning("Recovery metadata could not be read. Predictions remain available, but check the recovery manifest before reporting reproduction parity.")
 else:
     st.header("The six-run benchmark")
     try:
@@ -108,6 +114,14 @@ else:
                     path = ROOT / f"EVALUATIONS/figures/{model.lower().replace(' ', '_')}_{setting}_confusion_matrix.png"
                     if path.exists():
                         st.image(str(path), caption=f"{model} · {setting}")
+        with st.expander("Paired error-rate comparisons (McNemar)"):
+            st.caption("Continuity-corrected tests compare DistilBERT with each baseline on the same test reviews. These are error-rate tests, not tests of F1 or the standard-versus-category gap. P-values are unadjusted; alpha = 0.05.")
+            try:
+                paired = load_mcnemar().copy()
+                paired["p_value"] = paired.p_value.map(lambda p: f"{p:.3e}")
+                st.dataframe(paired, hide_index=True, width="stretch")
+            except (OSError, ValueError, KeyError) as exc:
+                st.warning(f"Paired comparison results are unavailable: {exc}. Run python CODE/src/evaluate.py.")
         with st.expander("Computational cost"):
             st.warning("Classical hardware was not recorded. DistilBERT used an A100 GPU and batched inference. These measurements are not a controlled speed comparison or live-demo latency.")
             st.dataframe(cost_table(overall), hide_index=True, width="stretch")
@@ -116,11 +130,14 @@ else:
                 if path.exists():
                     st.image(str(path), width="stretch")
         with st.expander("Inspect errors"):
-            examples = error_examples()
             st.caption("First two review IDs per model/setting/error type. FP: OR predicted CG; FN: CG predicted OR. These examples are deterministic, not statistically representative.")
-            if "text_" not in examples:
-                st.info("Install the local dataset to display review text. IDs and labels remain available.")
-            st.dataframe(examples, hide_index=True, width="stretch")
+            try:
+                examples = error_examples()
+                if "text_" not in examples:
+                    st.info("Review text is unavailable. IDs and labels remain available; see README dataset setup.")
+                st.dataframe(examples, hide_index=True, width="stretch")
+            except (OSError, ValueError, KeyError) as exc:
+                st.warning(f"Error examples are unavailable: {exc}. Run the evaluation and comparison commands in README.")
         with st.expander("Interpretation and limitations"):
             findings = ROOT / "docs/findings.md"
             if findings.exists():

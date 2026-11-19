@@ -1085,6 +1085,7 @@ def compute_mcnemars_test(dataset):
     Compute McNemar's test comparing DistilBERT against 
     Logistic Regression and Linear SVM for each setting.
     """
+    validate_inputs(dataset)
     mcnemar_rows = []
 
     for setting in ["standard", "category"]:
@@ -1117,14 +1118,19 @@ def compute_mcnemars_test(dataset):
                 [int(classical_wrong_bert_right), int(both_incorrect)]
             ]
 
-            result = mcnemar(table, exact=False, correction=True)
+            # Identical correctness outcomes provide no evidence of a difference.
+            if classical_right_bert_wrong + classical_wrong_bert_right == 0:
+                statistic, p_value = 0.0, 1.0
+            else:
+                result = mcnemar(table, exact=False, correction=True)
+                statistic, p_value = float(result.statistic), float(result.pvalue)
 
             mcnemar_rows.append({
                 "setting": setting,
                 "model_comparison": f"DistilBERT vs {model_name}",
-                "statistic": float(result.statistic),
-                "p_value": float(result.pvalue),
-                "statistically_significant_0.05": bool(result.pvalue < 0.05)
+                "statistic": statistic,
+                "p_value": p_value,
+                "statistically_significant_0.05": bool(p_value < 0.05)
             })
 
     return mcnemar_rows
